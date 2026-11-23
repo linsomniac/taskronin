@@ -271,6 +271,9 @@ Pinned versions (SHAs verified against their tags on 2026-11-22):
 | `actions/attest` | v4.2.2 | `1e69f48acb82d1966a394da916b4c1698aa569d6` |
 | `cachix/install-nix-action` | v31.11.2 | `448cde739abec1eaf0646249e3d25bb8d9bc7702` |
 
+This table records the pins at design time. Dependabot moves them afterwards
+(P§8.3), so the workflow files are the authority for the current pins.
+
 Tool versions: GoReleaser `v2.20.0`, golangci-lint `v2.15.0` (the versions
 used locally). Go comes from `go-version-file: go.mod`, so CI and releases
 build with the pinned toolchain.
@@ -365,8 +368,11 @@ checkout path are fixed in the tests, not skipped.
   appears), optional hand-written notes in `docs/release-notes/<version>.md`,
   that a version is never reused, how to re-run a failed release,
   how to update `vendorHash` and `THIRD_PARTY_LICENSES.txt` after a
-  dependency change, how to update `flake.lock`, and a recommendation to
-  protect `v*` tags with a repository ruleset.
+  dependency change, how to update `flake.lock`, and the repository ruleset
+  that protects `v*` tags. The ruleset was created on 2026-11-23 and is
+  recorded in `.github/rulesets/release-tags.json`: only a repository admin can
+  create, move or delete a matching tag (Sean's decision; the admin bypass
+  covers all three).
 - `LICENSE` at the repository root.
 - Architecture §8.5 gains the P§6 rule where it says `{{.Binary}}` is
   `os.Executable()`.

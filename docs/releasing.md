@@ -1,9 +1,30 @@
 # Releasing Taskronin
 
-## One-time setup
+## Tag protection
 
-We recommend protecting `v*` tags with a repository ruleset so only the owner
-can create them.
+A repository ruleset named "Release tags" protects every tag that matches
+`v*`, the pattern that starts the release workflow. Only a repository admin
+can create, move or delete such a tag. Workflows and other collaborators are
+refused. Never give a workflow an admin's personal access token, because that
+token would pass the rule.
+
+The ruleset was created from `.github/rulesets/release-tags.json`. GitHub does
+not read that file, so change the file and the repository setting together.
+The first command shows the live ruleset. The second updates it from the file.
+
+```sh
+gh api repos/linsomniac/taskronin/rulesets/27926974
+gh api --method PUT repos/linsomniac/taskronin/rulesets/27926974 \
+  --input .github/rulesets/release-tags.json
+```
+
+If the ruleset has been deleted, create it again. The new ruleset gets a new
+number.
+
+```sh
+gh api --method POST repos/linsomniac/taskronin/rulesets \
+  --input .github/rulesets/release-tags.json
+```
 
 ## Prepare the release
 
@@ -35,6 +56,11 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
+The push prints "Bypassed rule violations" and "Cannot create ref due to
+creations being restricted". Both lines are expected: the tag ruleset lets a
+repository admin through and says so. If the push is rejected instead, push as
+the repository admin.
+
 The release workflow's read-only build job validates the tag, runs
 `make check`, builds that tag with GoReleaser and runs `make package-smoke`.
 It checks the six filenames against the tag and uploads the files and selected
@@ -61,7 +87,8 @@ The build artifact is kept for seven days. After it expires, choose
 
 **Never reuse a version.** Never delete or move the tag. The Go module proxy
 may already have recorded it. If the source needs a fix, commit it and release
-the next patch version.
+the next patch version. The tag ruleset does not enforce this for a repository
+admin, who can still move or delete a release tag.
 
 ## Update dependencies
 

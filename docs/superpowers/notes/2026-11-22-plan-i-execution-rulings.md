@@ -95,12 +95,46 @@ release.
 Dependabot opened its first pull request (a patch bump of the Nix installer
 action) minutes after the workflows landed; it is Sean's to merge.
 
+## Follow-up (2026-11-23)
+
+Tag protection: Sean chose a single ruleset in which the repository admin can
+bypass every rule, over the stricter variant that would have blocked moving
+and deleting a release tag for everyone. Ruleset "Release tags" (id 27926974)
+covers `refs/tags/v*` with the creation, update and deletion rules and one
+bypass actor, the repository admin role. It was created from
+`.github/rulesets/release-tags.json`, and the live setting matches that file.
+
+Tested on GitHub with a temporary ruleset of the same rules on
+`refs/tags/ruleset-test-*` and a throwaway tag, so the real ruleset was never
+loosened. Without a bypass actor, creating, moving and deleting the tag were
+each refused. With the admin bypass, creating and deleting it succeeded with
+the "Bypassed rule violations" notice. The temporary ruleset and the tag are
+gone, and the one CI run the tag started was cancelled. Not tested: a push by
+a real non-admin actor such as a workflow token, and an admin moving a tag.
+
+Dependabot pull request #1 (`cachix/install-nix-action` v31.11.2 to
+v31.11.5): the new SHA matches the upstream tag, and upstream changed only
+the installer script (Nix 2.35.3 to 2.35.6 and the order of two defaults).
+Its `Nix` and `Nix (arm64)` jobs pass with the new version. Its
+`Test (arm64)` job is red because the branch starts from `8e6f609`, before
+the test timing fix; it fails in the test that `f26bb58` fixed. Dependabot
+did not act on a rebase request. The `gh` token has no `workflow` scope, so
+GitHub refused to update the branch through it. The merge is left to Sean.
+
+The design's table of pinned actions now says that it records the pins at
+design time and that the workflow files are the authority.
+
+Review of the ruleset file and the documentation (Opus): "ship", no Critical
+or Important findings. Its Minor findings were applied: `docs/releasing.md`
+shows how to read and update the live ruleset, quotes both lines git prints
+on an admin's tag push, and warns against giving a workflow an admin's token.
+
 ## Left for Sean
 
+- Merge Dependabot pull request #1 (see the follow-up above).
 - Whether "linux arm" meant 32-bit ARM as well (R-I1).
 - An explicit `tkr init` override for a `tkr` kept outside the standard Nix
-  profiles (R-I2).
-- Protect `v*` tags with a repository ruleset (`docs/releasing.md`).
+  profiles (R-I2). Sean will say if he needs it.
 - A `go install` build reports version `dev`; reading the module version
   from the build information would fix that.
 - The release run tests amd64 only. An arm64 smoke job in `release.yml`
