@@ -20,7 +20,7 @@ one `op_id` (D§3). "Today"/"now" always mean the server's configured zone.
 module github.com/linsomniac/taskronin   // renamed 2026-11-22 (packaging design P§2.3)
 
 go 1.26.0
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	charm.land/bubbles/v2                  v2.2.1   // TUI widgets (plan C)
