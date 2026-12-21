@@ -32,9 +32,9 @@ require (
 	github.com/modelcontextprotocol/go-sdk v1.8.0   // MCP stdio server
 	github.com/spf13/cobra                 v1.10.2  // CLI
 	github.com/yuin/goldmark               v1.8.6   // markdown (plan D)
-	golang.org/x/crypto                    v0.58.0  // argon2id
-	golang.org/x/sys                       v0.49.0  // flock, SO_PEERCRED
-	golang.org/x/term                      v0.47.0  // no-echo password prompt, IsTerminal
+	golang.org/x/crypto                    v0.62.0  // argon2id
+	golang.org/x/sys                       v0.51.0  // flock, SO_PEERCRED
+	golang.org/x/term                      v0.49.0  // no-echo password prompt, IsTerminal
 	golang.org/x/time                      v0.16.0  // rate.Limiter (password gate); already required by go-sdk
 	modernc.org/sqlite                     v1.60.1  // pure-Go SQLite (bundles SQLite ≥ 3.53)
 )

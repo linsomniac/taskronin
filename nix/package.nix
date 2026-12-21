@@ -26,7 +26,7 @@ buildGoModule {
   # AIDEV-NOTE: vendorHash pins the modules in go.sum. After any dependency
   # change, set it to lib.fakeHash, run `nix build`, and copy the hash from
   # the mismatch error. CI's nix job fails until it matches.
-  vendorHash = "sha256-8Ardy2QW1QnfDqm65jL7qxApEe5gaqyZ6fK8QTIXufs=";
+  vendorHash = "sha256-mjqoR3MLuG242HkktqN0mnOPAitMUi+yUU0k/3nRSyo=";
 
   # AIDEV-NOTE: Keep bin/tkr unwrapped. wrapProgram or makeWrapper renames the
   # ELF to .tkr-wrapped, and the profile's tkr resolves to the wrapper script.
