@@ -274,6 +274,12 @@ Pinned versions (SHAs verified against their tags on 2026-11-22):
 This table records the pins at design time. Dependabot moves them afterwards
 (P§8.3), so the workflow files are the authority for the current pins.
 
+Changed in 0.1.1 (2026-12-24), after this design: `release.yml` has a third,
+read-only job, `smoke-arm64`, between `build` and `publish`; it runs
+`make package-smoke` on an ARM runner and `publish` needs both. A
+`go install` build reports its module version, not `dev`. Where P§3, P§8.2,
+P§9 and P§10 say otherwise, they describe 0.1.0.
+
 Tool versions: GoReleaser `v2.20.0`, golangci-lint `v2.15.0` (the versions
 used locally). Go comes from `go-version-file: go.mod`, so CI and releases
 build with the pinned toolchain.

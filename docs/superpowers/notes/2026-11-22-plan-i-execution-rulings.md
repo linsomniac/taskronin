@@ -142,14 +142,25 @@ release.
   runs `make package-smoke` on an ARM runner against the artifact that will
   be published, with read-only rights.
 - `Service.ChangePassword` used the constant 15-second budget, so
-  `Options.OpBudget` could not raise it. It now uses the same budget rule as
-  every other operation, and the service tests that change a password with
-  real Argon2 opt into two minutes with `testutil.SlowHashBudget`. Production
-  constructors leave the option at zero, so the server's budget is still 15
-  seconds. No cheaper Argon2 path was added. Tests that start a real server
+  `Options.OpBudget` could not raise it. `Service.UpdateSettings`, which
+  verifies a password, had the same fixed budget. Both now use the budget
+  rule of the ordinary runner, and the service tests that change a password
+  with real Argon2 opt into two minutes with `testutil.SlowHashBudget`.
+  Production constructors leave the option at zero, so the server's budget
+  is still 15 seconds. No cheaper Argon2 path was added. Backup maintenance
+  keeps the constant; it hashes nothing. Tests that start a real server
   (`internal/server`, `internal/cli`, `internal/offline`) run production
   defaults and are not covered; they keep relying on `GOFLAGS=-p=2` in the
   amd64 race runs (R-I14).
+- A `go install` build is compiled by the installer's own toolchain: the
+  `toolchain` line in `go.mod` does not apply to `go install pkg@version`.
+  The final review installed a scratch `v0.1.1` with Go 1.27.4 and got a
+  Go 1.27.4 binary. The release notes and the README say to use a current
+  Go.
+- Final review (Opus): "ship", no Critical findings. Its one Important
+  finding (the `go install` toolchain caveat) and its Minor findings
+  (`UpdateSettings`, a contradictory-looking pair of release-note bullets,
+  the stale design statements) were applied.
 - Dependabot pull request #2 (`actions/setup-go` v7.0.0 to v7.1.0,
   `cachix/install-nix-action` v31.11.2 to v32.1.0) is merged. Both SHAs match
   the upstream tags. The Nix action's major version drops Intel macOS and

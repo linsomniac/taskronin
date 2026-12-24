@@ -129,7 +129,8 @@ tkr init
 
 **From source.** With Go installed, run the following with Go's binary
 directory on your `PATH`. `tkr version` reports the module version and an
-empty commit for this build.
+empty commit for this build. Go compiles it with the toolchain you run, so
+use a current Go patch release to get its security fixes.
 
 ```sh
 go install github.com/linsomniac/taskronin/cmd/tkr@latest
