@@ -18,6 +18,14 @@ import (
 // SvcOpt changes a service fixture's options before construction.
 type SvcOpt func(*service.Options)
 
+// SlowHashBudget gives a fixture's operations room for real Argon2 work on a
+// slow or race-instrumented runner.
+func SlowHashBudget(o *service.Options) {
+	// AIDEV-NOTE: R-I14 found that verifying and hashing a password under
+	// -race can exceed 15 s on ARM. Never use this to make an unrelated slow test pass.
+	o.OpBudget = 2 * time.Minute
+}
+
 // Service constructs a service with the catalog clock, policies and isolated storage.
 func Service(t testing.TB, opts ...SvcOpt) (*service.Service, *clock.Fake) {
 	t.Helper()

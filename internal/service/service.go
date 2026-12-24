@@ -30,7 +30,8 @@ type Options struct {
 	Ledger      *backup.Ledger
 	Passwords   *auth.PasswordGate
 	Logger      *slog.Logger
-	// OpBudget overrides the ordinary runner budget; zero uses the default OpBudget.
+	// OpBudget bounds ordinary runner operations and ChangePassword.
+	// Nonpositive values use the default OpBudget. Production constructors leave it zero.
 	OpBudget time.Duration
 }
 

@@ -330,7 +330,11 @@ func TestExpireSessionsRollback(t *testing.T) {
 func TestSessionPasswordRevocation(t *testing.T) {
 	for _, reset := range []bool{false, true} {
 		t.Run(map[bool]string{false: "change", true: "offline reset"}[reset], func(t *testing.T) {
-			s := testutil.NewScenario(t)
+			var opts []testutil.SvcOpt
+			if !reset {
+				opts = []testutil.SvcOpt{testutil.SlowHashBudget}
+			}
+			s := testutil.NewScenario(t, opts...)
 			sess := loginSession(t, s, "")
 			if _, err := s.Svc.Authenticate(s.Ctx(), sess.CookieValue); err != nil {
 				t.Fatal(err)

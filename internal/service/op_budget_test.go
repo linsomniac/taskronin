@@ -12,6 +12,19 @@ import (
 	"github.com/linsomniac/taskronin/internal/store"
 )
 
+func TestEffectiveOpBudget(t *testing.T) {
+	for _, tc := range []struct{ budget, want time.Duration }{
+		{0, OpBudget},
+		{-time.Second, OpBudget},
+		{time.Minute, time.Minute},
+	} {
+		s := &Service{opBudget: tc.budget}
+		if got := s.effectiveOpBudget(); got != tc.want {
+			t.Errorf("effectiveOpBudget() with %v = %v, want %v", tc.budget, got, tc.want)
+		}
+	}
+}
+
 func TestFinalKeyedBudgetBeforeCommit(t *testing.T) {
 	for _, idem := range []bool{true, false} {
 		t.Run(fmt.Sprint(idem), func(t *testing.T) {

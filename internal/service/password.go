@@ -33,10 +33,11 @@ func (s *Service) ChangePassword(ctx context.Context, m Meta, in ChangePasswordI
 	if m.Gen != s.gen {
 		return domain.Errorf(domain.CodeGenerationMismatch, "database generation does not match")
 	}
-	// AIDEV-NOTE: BF17 includes the gate and both hashes in the same admission
-	// and 15 s budget as the write. Drain must retain storage until they return;
-	// runEntered continues this accepted operation even after BeginShutdown.
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), OpBudget)
+	// AIDEV-NOTE: BF17 includes the gate, both hashes and the write in one
+	// admission under the service's operation budget (15 s unless a test
+	// overrides it). Drain must retain storage until they return. runEntered
+	// continues this accepted operation even after BeginShutdown.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.effectiveOpBudget())
 	defer cancel()
 	leave, err := s.enter()
 	if err != nil {

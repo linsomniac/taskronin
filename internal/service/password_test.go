@@ -42,6 +42,38 @@ func TestChangePasswordRejectsBeforeVerification(t *testing.T) {
 	}
 }
 
+func TestChangePasswordOpBudget(t *testing.T) {
+	var st *store.Store
+	svc, _ := testutil.Service(t, func(o *service.Options) {
+		o.OpBudget = time.Nanosecond
+		st = o.Store
+	})
+	before, err := store.GetAuthState(t.Context(), st.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := testutil.Meta(testutil.Owner(), svc.Generation())
+	in := service.ChangePasswordIn{Current: testutil.Password, New: domain.NewOpID().String()}
+	start := clock.Real{}.Now()
+	err = svc.ChangePassword(t.Context(), m, in)
+	elapsed := time.Since(start)
+	// The budget expires on the initial auth_state read, before writer admission.
+	testutil.RequireCode(t, err, domain.CodeInternal)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expected an expired operation budget, got %v", err)
+	}
+	if elapsed >= 5*time.Second {
+		t.Errorf("ChangePassword took %v with a one-nanosecond budget", elapsed)
+	}
+	after, err := store.GetAuthState(t.Context(), st.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after != before {
+		t.Fatal("expired password change modified auth_state")
+	}
+}
+
 type passwordWaitClock struct {
 	clock.Clock
 	armed chan struct{}
@@ -55,7 +87,7 @@ func (c passwordWaitClock) After(d time.Duration) <-chan time.Time {
 
 func TestShutdownDrainsPasswordVerification(t *testing.T) {
 	armed := make(chan struct{}, 1)
-	s := testutil.NewScenario(t, func(o *service.Options) {
+	s := testutil.NewScenario(t, testutil.SlowHashBudget, func(o *service.Options) {
 		o.Passwords = auth.NewPasswordGate(passwordWaitClock{Clock: o.Clock, armed: armed})
 	})
 	exhaustGate(t, s, "socket")
@@ -230,7 +262,7 @@ func TestUpdateSettingsFailures(t *testing.T) {
 }
 
 func TestChangePassword(t *testing.T) {
-	s := testutil.NewScenario(t)
+	s := testutil.NewScenario(t, testutil.SlowHashBudget)
 	created := createTestToken(t, s, "survives-change")
 	authFixture(t, s, true)
 	before := authState(t, s)
@@ -427,7 +459,7 @@ func TestUpdateSettingsConcurrent(t *testing.T) {
 }
 
 func TestChangePasswordRollback(t *testing.T) {
-	s := testutil.NewScenario(t)
+	s := testutil.NewScenario(t, testutil.SlowHashBudget)
 	authFixture(t, s, false)
 	before, last := authState(t, s), latestOp(t, s)
 	// Fault injection after the password hash has been updated.
@@ -490,7 +522,7 @@ func TestSettingsPasswordGateDoesNotHoldWriter(t *testing.T) {
 
 func TestSettingsPasswordChangedDuringVerification(t *testing.T) {
 	armed := make(chan struct{}, 2)
-	s := testutil.NewScenario(t, func(o *service.Options) {
+	s := testutil.NewScenario(t, testutil.SlowHashBudget, func(o *service.Options) {
 		o.Passwords = auth.NewPasswordGate(passwordWaitClock{Clock: o.Clock, armed: armed})
 	})
 	exhaustGate(t, s, "socket")

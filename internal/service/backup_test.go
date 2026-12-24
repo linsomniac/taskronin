@@ -33,7 +33,7 @@ func backupSetting(t *testing.T, s *testutil.Scenario, key string) string {
 
 func TestIDM04(t *testing.T) {
 	var logs bytes.Buffer
-	s := testutil.NewScenario(t, func(o *service.Options) {
+	s := testutil.NewScenario(t, testutil.SlowHashBudget, func(o *service.Options) {
 		o.Logger = slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	})
 	m := s.Meta()

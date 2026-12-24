@@ -73,8 +73,9 @@ type scopeCase struct {
 	required          domain.Scopes
 	ownerOnly, notWeb bool
 	// Explicit expected forbidden outcomes: missing bit, exact bits, web owner.
-	forbidden [3]bool
-	call      func(*testutil.Scenario, service.Meta) error
+	forbidden   [3]bool
+	allowedOpts []testutil.SvcOpt
+	call        func(*testutil.Scenario, service.Meta) error
 }
 
 func TestScopeMatrix(t *testing.T) {
@@ -87,7 +88,11 @@ func TestScopeMatrix(t *testing.T) {
 			}
 			check := func(t *testing.T, a domain.Actor, forbidden bool) {
 				t.Helper()
-				s := testutil.NewScenario(t)
+				var opts []testutil.SvcOpt
+				if !forbidden {
+					opts = tc.allowedOpts
+				}
+				s := testutil.NewScenario(t, opts...)
 				requireScopeOutcome(t, tc.call(s, s.As(a).Meta()), forbidden)
 			}
 			for _, bit := range []domain.Scopes{domain.ScopeRead, domain.ScopeCapture, domain.ScopeWrite, domain.ScopeDestroy, domain.ScopeAdmin} {
@@ -299,6 +304,7 @@ func scopeCases() []scopeCase {
 				return err
 			}},
 		{name: "ChangePassword", required: domain.ScopeAdmin, ownerOnly: true, forbidden: [3]bool{true, true, false},
+			allowedOpts: []testutil.SvcOpt{testutil.SlowHashBudget},
 			call: func(s *testutil.Scenario, m service.Meta) error {
 				return s.Svc.ChangePassword(s.Ctx(), m, service.ChangePasswordIn{Current: testutil.Password, New: domain.NewOpID().String()})
 			}},

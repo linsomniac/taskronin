@@ -46,7 +46,7 @@ func TestLoginGateWaitDoesNotHoldWriter(t *testing.T) {
 }
 
 func TestChangePasswordGateWaitDoesNotHoldWriter(t *testing.T) {
-	s := testutil.NewScenario(t)
+	s := testutil.NewScenario(t, testutil.SlowHashBudget)
 	exhaustGate(t, s, "socket")
 	result := make(chan error, 1)
 	go func() {

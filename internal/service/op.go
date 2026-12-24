@@ -63,6 +63,13 @@ func (s *Service) newOp(ctx context.Context, tx *sql.Tx, a domain.Actor, spec op
 		dirty: make(map[domain.EntityRef]bool), inserted: make(map[domain.EntityRef]bool), pairs: make(map[pairKey]struct{})}
 }
 
+func (s *Service) effectiveOpBudget() time.Duration {
+	if s.opBudget > 0 {
+		return s.opBudget
+	}
+	return OpBudget
+}
+
 // AIDEV-NOTE: run is the single write path for domain operations (A§4.3).
 // Reconcile finishes before user_op, so failed/no-change user work preserves it.
 func (s *Service) run(ctx context.Context, m Meta, spec opSpec, fn func(*op) error) (*OpResult, error) {
@@ -84,11 +91,7 @@ func (s *Service) run(ctx context.Context, m Meta, spec opSpec, fn func(*op) err
 	if m.Gen != s.gen {
 		return nil, domain.Errorf(domain.CodeGenerationMismatch, "database generation does not match")
 	}
-	budget := s.opBudget
-	if budget <= 0 {
-		budget = OpBudget
-	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), budget)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.effectiveOpBudget())
 	defer cancel()
 	leave, err := s.enter()
 	if err != nil {
