@@ -30,7 +30,7 @@ type Options struct {
 	Ledger      *backup.Ledger
 	Passwords   *auth.PasswordGate
 	Logger      *slog.Logger
-	// OpBudget bounds ordinary runner operations and ChangePassword.
+	// OpBudget bounds ordinary runner operations, ChangePassword and UpdateSettings.
 	// Nonpositive values use the default OpBudget. Production constructors leave it zero.
 	OpBudget time.Duration
 }

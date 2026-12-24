@@ -27,7 +27,7 @@ func (s *Service) UpdateSettings(ctx context.Context, m Meta, in UpdateSettingsI
 	if m.Gen != s.gen {
 		return SettingsView{}, domain.Errorf(domain.CodeGenerationMismatch, "database generation does not match")
 	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), OpBudget)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.effectiveOpBudget())
 	defer cancel()
 	leave, err := s.enter()
 	if err != nil {

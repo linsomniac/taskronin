@@ -168,6 +168,18 @@ func requirePasswordEvent(t *testing.T, e domain.Event) {
 	}
 }
 
+func TestUpdateSettingsOpBudget(t *testing.T) {
+	s := testutil.NewScenario(t, func(o *service.Options) { o.OpBudget = time.Nanosecond })
+	daily := 9
+	_, err := s.Svc.UpdateSettings(s.Ctx(), s.Meta(), service.UpdateSettingsIn{KeepDaily: &daily})
+	// The budget has expired by the time the operation asks for the writer.
+	testutil.RequireCode(t, err, domain.CodeBusy)
+	stored, err := store.GetSetting(s.Ctx(), s.Store.Reader, "backup_keep_daily")
+	if err != nil || stored != "7" {
+		t.Fatalf("backup_keep_daily after an expired update = %q, %v", stored, err)
+	}
+}
+
 func TestUpdateSettings(t *testing.T) {
 	s := testutil.NewScenario(t)
 	daily, weekly := 9, 5
