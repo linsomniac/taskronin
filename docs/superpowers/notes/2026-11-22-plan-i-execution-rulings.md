@@ -129,19 +129,42 @@ or Important findings. Its Minor findings were applied: `docs/releasing.md`
 shows how to read and update the live ruleset, quotes both lines git prints
 on an admin's tag push, and warns against giving a workflow an admin's token.
 
+## Follow-up (2026-12-24): leftovers closed for 0.1.1
+
+Sean asked for the leftovers below, Dependabot pull request #2 and a 0.1.1
+release.
+
+- A `go install` build now takes its version from Go's build information
+  when `-ldflags` set none (`internal/buildinfo`). A tagged build prints the
+  tag without its `v`, as a release does. It has no VCS data, so the commit
+  is empty and the line reads `tkr 0.1.1 ()`. The output format is unchanged.
+- `release.yml` has a `smoke-arm64` job between `build` and `publish`. It
+  runs `make package-smoke` on an ARM runner against the artifact that will
+  be published, with read-only rights.
+- `Service.ChangePassword` used the constant 15-second budget, so
+  `Options.OpBudget` could not raise it. It now uses the same budget rule as
+  every other operation, and the service tests that change a password with
+  real Argon2 opt into two minutes with `testutil.SlowHashBudget`. Production
+  constructors leave the option at zero, so the server's budget is still 15
+  seconds. No cheaper Argon2 path was added. Tests that start a real server
+  (`internal/server`, `internal/cli`, `internal/offline`) run production
+  defaults and are not covered; they keep relying on `GOFLAGS=-p=2` in the
+  amd64 race runs (R-I14).
+- Dependabot pull request #2 (`actions/setup-go` v7.0.0 to v7.1.0,
+  `cachix/install-nix-action` v31.11.2 to v32.1.0) is merged. Both SHAs match
+  the upstream tags. The Nix action's major version drops Intel macOS and
+  checks the installer's SHA-256. Pull request #1 was closed, superseded by
+  #2. A separate commit moves the Nix action to v32.1.1, whose Nix 2.36.1
+  fixes downloads that stall with libcurl 8.24.
+- `nixos-unstable` still carries Go 1.27.4 on 2026-12-24, so the Nix build
+  does not have the Go 1.27.5 standard library fixes yet. The release notes
+  say so.
+
 ## Left for Sean
 
-- Merge Dependabot pull request #1 (see the follow-up above).
-- Whether "linux arm" meant 32-bit ARM as well (R-I1).
+- Whether "linux arm" meant 32-bit ARM as well (R-I1). Not added in 0.1.1.
 - An explicit `tkr init` override for a `tkr` kept outside the standard Nix
   profiles (R-I2). Sean will say if he needs it.
-- A `go install` build reports version `dev`; reading the module version
-  from the build information would fix that.
-- The release run tests amd64 only. An arm64 smoke job in `release.yml`
-  would remove the reliance on CI being green for the tagged commit.
-- Password tests under the race detector run close to the 15-second
-  operation budget on shared runners (R-I14). A cheaper Argon2 setting for
-  tests, or a budget the tests can raise for password operations, would
-  remove the remaining risk of a false failure on amd64.
+- Update `flake.lock` once `nixos-unstable` carries Go 1.27.5 or later.
 - The source tarball and the repository include `description`,
   `initial_prompt` and `docs/superpowers`; they hold no secrets.

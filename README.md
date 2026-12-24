@@ -128,7 +128,8 @@ tkr init
 ```
 
 **From source.** With Go installed, run the following with Go's binary
-directory on your `PATH`. This build reports version `dev`.
+directory on your `PATH`. `tkr version` reports the module version and an
+empty commit for this build.
 
 ```sh
 go install github.com/linsomniac/taskronin/cmd/tkr@latest
