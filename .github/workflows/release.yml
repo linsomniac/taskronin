@@ -94,11 +94,34 @@ jobs:
             dist/checksums.txt
             dist/RELEASE_NOTES.md
 
+  # AIDEV-NOTE: The build job runs on amd64, so its package smoke test covers
+  # only the amd64 files. This job installs the arm64 .deb and tarball from the
+  # same artifact the publish job uploads, on a native ARM runner. Like the build
+  # job it has read-only rights. Publish waits for it.
+  smoke-arm64:
+    name: Smoke (arm64)
+    timeout-minutes: 20
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - run: make package-smoke
+
   # AIDEV-NOTE: This job holds the write and signing rights. Never check out or execute repository code here.
   publish:
     name: Publish
     timeout-minutes: 15
-    needs: build
+    needs: [build, smoke-arm64]
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the release

@@ -35,8 +35,10 @@ tag, or from the whole history for the first release. GoReleaser skips
 subjects beginning with `Merge `.
 
 Wait for CI to pass on the exact commit you intend to tag, including the arm64
-and Nix jobs. The release workflow tests amd64 only. The dry run needs
-GoReleaser v2.20.0 (the version pinned in the workflows), Docker and Nix.
+and Nix jobs. The release workflow runs the test suite on amd64 only. It
+smoke-tests the packages on both architectures and never runs the Nix jobs.
+The dry run needs GoReleaser v2.20.0 (the version pinned in the workflows),
+Docker and Nix.
 
 ```sh
 make snapshot
@@ -74,6 +76,10 @@ taskronin_0.1.0_arm64.deb
 taskronin_0.1.0_source.tar.gz
 checksums.txt
 ```
+
+The arm64 smoke job downloads that artifact on an ARM runner and runs
+`make package-smoke`, which installs the arm64 `.deb` and tarball in a Debian
+container. It has read-only rights, and the publish job waits for it.
 
 The publish job downloads the artifact, verifies the SHA-256 checksums and
 attests the files listed in `checksums.txt`. It then creates the GitHub
